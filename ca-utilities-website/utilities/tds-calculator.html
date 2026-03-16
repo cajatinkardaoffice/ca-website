@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TDS Interest Calculator — CA Jatin Kardal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0d0a;
+    --cream: #f5f0e8;
+    --gold: #b8860b;
+    --gold-light: #d4a017;
+    --gold-pale: #f5e6b0;
+    --rust: #c0392b;
+    --forest: #1a3a2a;
+    --border: #d4c9a8;
+    --card-bg: #fffdf7;
+    --muted: #7a7060;
+    --success: #1e5c3a;
+    --success-bg: #e8f5ee;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 10% 0%, rgba(184,134,11,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 90% 100%, rgba(26,58,42,0.06) 0%, transparent 60%);
+  }
+
+  /* HEADER */
+  header {
+    background: var(--forest);
+    padding: 0 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 3px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 64px;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(0.95rem, 3vw, 1.35rem);
+    font-weight: 700;
+    color: var(--gold-light);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .logo span { color: #fff; font-weight: 400; }
+
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: clamp(0.55rem, 1.8vw, 0.65rem);
+    background: rgba(184,134,11,0.2);
+    color: var(--gold-light);
+    border: 1px solid rgba(212,160,23,0.4);
+    padding: 3px 8px;
+    border-radius: 2px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* MAIN LAYOUT */
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--forest);
+    margin-bottom: 0.4rem;
+  }
+
+  .page-title em {
+    font-style: normal;
+    color: var(--gold);
+    position: relative;
+  }
+
+  .page-subtitle {
+    font-size: 0.88rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.03em;
+    margin-bottom: 2.5rem;
+  }
+
+  /* CALC TYPE TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+    border: 2px solid var(--forest);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+    width: fit-content;
+  }
+
+  .tab {
+    padding: 0.6rem 1.4rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--forest);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    border-right: 2px solid var(--forest);
+  }
+  .tab:last-child { border-right: none; }
+  .tab.active {
+    background: var(--forest);
+    color: var(--gold-light);
+  }
+  .tab:hover:not(.active) { background: rgba(26,58,42,0.07); }
+
+  /* CARD */
+  .card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 12px rgba(15,13,10,0.06);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: var(--gold);
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--forest);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .card-title .icon {
+    width: 28px; height: 28px;
+    background: var(--gold-pale);
+    border-radius: 4px;
+    display: grid;
+    place-items: center;
+    font-size: 0.9rem;
+  }
+
+  /* FORM */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.2rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .field label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .field input, .field select {
+    padding: 0.65rem 0.9rem;
+    border: 1.5px solid var(--border);
+    border-radius: 5px;
+    font-size: 0.92rem;
+    font-family: 'DM Sans', sans-serif;
+    background: #fff;
+    color: var(--ink);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  .field input:focus, .field select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(184,134,11,0.12);
+  }
+
+  .field .hint {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* BUTTON */
+  .btn-calc {
+    margin-top: 1.8rem;
+    padding: 0.85rem 2.5rem;
+    background: var(--forest);
+    color: var(--gold-light);
+    border: none;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .btn-calc:hover {
+    background: #0d2a1a;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(26,58,42,0.25);
+  }
+
+  .btn-calc:active { transform: translateY(0); }
+
+  /* RESULTS */
+  #results { display: none; }
+
+  .result-header {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    color: var(--forest);
+    margin-bottom: 1.2rem;
+    font-weight: 700;
+  }
+
+  .result-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  .result-table th {
+    background: var(--forest);
+    color: var(--gold-light);
+    padding: 0.65rem 1rem;
+    text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .result-table td {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .result-table tr:last-child td { border-bottom: none; }
+  .result-table tr:hover td { background: rgba(184,134,11,0.04); }
+
+  .result-table td.amount {
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    text-align: right;
+  }
+
+  .result-table td.zero { color: var(--success); font-family: 'DM Mono', monospace; }
+  .result-table td.nonzero { color: var(--rust); font-family: 'DM Mono', monospace; font-weight: 600; }
+
+  .total-row td {
+    font-weight: 700;
+    background: var(--gold-pale) !important;
+    border-top: 2px solid var(--gold);
+    font-size: 0.95rem;
+  }
+
+  .summary-boxes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .summary-box {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    padding: 1rem 1.2rem;
+    text-align: center;
+  }
+
+  .summary-box .s-label {
+    font-size: 0.68rem;
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .summary-box .s-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--forest);
+  }
+
+  .summary-box.highlight { border-color: var(--rust); background: #fff5f4; }
+  .summary-box.highlight .s-value { color: var(--rust); }
+  .summary-box.ok { border-color: var(--success); background: var(--success-bg); }
+  .summary-box.ok .s-value { color: var(--success); }
+
+  /* NOTES */
+  .note-box {
+    background: rgba(184,134,11,0.07);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 5px 5px 0;
+    padding: 0.9rem 1.1rem;
+    font-size: 0.82rem;
+    color: var(--ink);
+    margin-top: 1.5rem;
+    line-height: 1.6;
+  }
+
+  .note-box strong { color: var(--forest); }
+
+  /* SECTION DIVIDER */
+  .section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--forest);
+    color: var(--gold-pale);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 10px 3px 8px;
+    border-radius: 3px;
+    margin-bottom: 1rem;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.03em;
+  }
+
+  footer strong { color: var(--forest); font-family: 'DM Sans', sans-serif; }
+
+  /* UTILITY */
+  .hidden { display: none !important; }
+  .mt1 { margin-top: 1rem; }
+
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .tabs { flex-wrap: wrap; }
+    .tab { flex: 1; text-align: center; border-right: none; border-bottom: 2px solid var(--forest); }
+    .tab:last-child { border-bottom: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;flex-direction:column;gap:2px;">
+    <div class="logo">TDS <span>Interest & Penalty</span> Calculator</div>
+    <div style="font-family:'DM Mono',monospace;font-size:clamp(0.58rem,1.8vw,0.68rem);color:rgba(212,160,23,0.85);letter-spacing:0.06em;text-transform:uppercase;white-space:nowrap;">CA Jatin Karda</div>
+  </div>
+
+</header>
+
+<main>
+
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('late-deduction')">Late Deduction (1%)</button>
+    <button class="tab" onclick="switchTab('late-payment')">Late Payment (1.5%)</button>
+    <button class="tab" onclick="switchTab('late-filing')">Late Filing</button>
+    <button class="tab" onclick="switchTab('all')">All Three</button>
+  </div>
+
+  <!-- INPUT CARD -->
+  <div class="card">
+    <div class="card-title">
+      <span class="icon">📋</span>
+      Transaction Details
+    </div>
+
+    <div class="form-grid">
+
+      <div class="field">
+        <label>TDS Amount (₹)</label>
+        <input type="number" id="tds_amount" placeholder="e.g. 50000" min="0" />
+        <span class="hint">Amount of TDS deducted / to be deducted</span>
+      </div>
+
+      <!-- LATE DEDUCTION FIELDS -->
+      <div class="field ld-field">
+        <label>Date of Credit / Payment to Payee</label>
+        <input type="date" id="credit_date" />
+        <span class="hint">Date when amount was credited / paid to party</span>
+      </div>
+      <div class="field ld-field">
+        <label>Date of TDS Deduction</label>
+        <input type="date" id="deduction_date" />
+        <span class="hint">Actual date TDS was deducted</span>
+      </div>
+
+      <!-- LATE PAYMENT FIELDS -->
+      <div class="field lp-field hidden">
+        <label>Date of TDS Deduction</label>
+        <input type="date" id="deduction_date2" />
+        <span class="hint">Date TDS was actually deducted</span>
+      </div>
+      <div class="field lp-field hidden">
+        <label>Date of TDS Payment to Govt</label>
+        <input type="date" id="payment_date" />
+        <span class="hint">Date challan was deposited</span>
+      </div>
+
+      <!-- LATE FILING FIELDS -->
+      <div class="field lf-field hidden">
+        <label>Due Date for TDS Return Filing</label>
+        <input type="date" id="filing_due_date" />
+        <span class="hint">Statutory due date for filing return</span>
+      </div>
+      <div class="field lf-field hidden">
+        <label>Actual Date of Filing Return</label>
+        <input type="date" id="filing_actual_date" />
+        <span class="hint">Date return was actually filed</span>
+      </div>
+
+    </div>
+
+    <div class="form-grid mt1" id="all-fields" style="display:none;">
+      <div class="field">
+        <label>Date of Credit / Payment to Payee</label>
+        <input type="date" id="all_credit_date" />
+      </div>
+      <div class="field">
+        <label>Date of TDS Deduction</label>
+        <input type="date" id="all_deduction_date" />
+      </div>
+      <div class="field">
+        <label>Date of TDS Payment to Govt</label>
+        <input type="date" id="all_payment_date" />
+      </div>
+      <div class="field">
+        <label>Due Date for TDS Return Filing</label>
+        <input type="date" id="all_filing_due_date" />
+      </div>
+      <div class="field">
+        <label>Actual Date of Filing Return</label>
+        <input type="date" id="all_filing_actual_date" />
+      </div>
+    </div>
+
+    <button class="btn-calc" onclick="calculate()">
+      <span>⚡</span> Calculate Now
+    </button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+    <div class="card">
+      <div class="section-tag">✦ Calculation Result</div>
+      <div class="result-header" id="result-title">Interest Summary</div>
+
+      <div id="result-body"></div>
+
+      <div class="summary-boxes" id="summary-boxes"></div>
+
+      <div class="note-box" id="notes-box"></div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Prepared by <strong>CA Jatin Karda</strong> &nbsp;|&nbsp; 📞 <a href="tel:8999930794" style="color:var(--gold);text-decoration:none;font-family:'DM Sans',sans-serif;">8999930794</a>
+  <br style="margin-bottom:0.4rem;">
+  <span style="display:inline-block;margin-top:0.5rem;color:var(--muted);">
+    Calculations are based on the provisions of the Income Tax Act.
+    This calculator is for <em>informational purposes only</em> — actual tax liability may vary based on specific facts &amp; circumstances.
+    Please consult a qualified tax professional before taking any action.
+  </span>
+</footer>
+
+<script>
+  let currentTab = 'late-deduction';
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab').forEach((t, i) => {
+      const tabs = ['late-deduction','late-payment','late-filing','all'];
+      t.classList.toggle('active', tabs[i] === tab);
+    });
+
+    // show/hide field groups
+    const ldFields = document.querySelectorAll('.ld-field');
+    const lpFields = document.querySelectorAll('.lp-field');
+    const lfFields = document.querySelectorAll('.lf-field');
+    const allFields = document.getElementById('all-fields');
+
+    ldFields.forEach(f => f.classList.toggle('hidden', tab !== 'late-deduction'));
+    lpFields.forEach(f => f.classList.toggle('hidden', tab !== 'late-payment'));
+    lfFields.forEach(f => f.classList.toggle('hidden', tab !== 'late-filing'));
+    allFields.style.display = tab === 'all' ? 'grid' : 'none';
+
+    document.getElementById('results').style.display = 'none';
+  }
+
+  // Returns the statutory due date for payment of TDS
+  // TDS for April–Feb → 7th of next month
+  // TDS for March → 30th April
+  function getTdsDueDate(deductionDate) {
+    const d = new Date(deductionDate);
+    const month = d.getMonth(); // 0=Jan ... 11=Dec
+    const year = d.getFullYear();
+    if (month === 2) {
+      // March TDS → 30th April of same year
+      return new Date(year, 3, 30);
+    } else {
+      // Next month's 7th
+      let nextMonth = month + 1;
+      let nextYear = year;
+      if (nextMonth > 11) { nextMonth = 0; nextYear++; }
+      return new Date(nextYear, nextMonth, 7);
+    }
+  }
+
+  // Count months (part of a month = full month) AFTER due date
+  // Per IT Act: interest starts from date of deduction/credit, counted in months
+  // For late payment: from month of deduction to month of payment
+  // Correct rule: count each part of a calendar month as a full month
+  function countMonths(fromDate, toDate) {
+    if (toDate <= fromDate) return 0;
+    // Number of calendar month parts touched from fromDate+1day to toDate
+    // We count each started calendar month
+    const start = new Date(fromDate);
+    start.setDate(start.getDate() + 1); // day after from date
+
+    let months = 0;
+    let cursor = new Date(start.getFullYear(), start.getMonth(), 1);
+    while (cursor <= toDate) {
+      months++;
+      cursor.setMonth(cursor.getMonth() + 1);
+    }
+    return months;
+  }
+
+  // For late deduction interest (u/s 201(1A)):
+  // 1% per month from date of credit/payment (whichever earlier) to date of deduction
+  // Part of month = full month
+  function calcLateDeduction(tds, creditDate, deductionDate) {
+    const c = new Date(creditDate);
+    const d = new Date(deductionDate);
+    if (d <= c) return { interest: 0, months: 0, applicable: false };
+    const months = countMonths(c, d);
+    const interest = Math.round(tds * 0.01 * months);
+    return { interest, months, applicable: months > 0 };
+  }
+
+  // For late payment interest (u/s 201(1A)):
+  // 1.5% per month from date of deduction to date of payment
+  // Part of month = full month
+  // No interest if payment on or before due date (p <= due → zero interest)
+  // Interest months counted from deduction date to actual payment date
+  function calcLatePayment(tds, deductionDate, paymentDate) {
+    const d = new Date(deductionDate);
+    const p = new Date(paymentDate);
+    const due = getTdsDueDate(deductionDate);
+    // Normalize to midnight to avoid time-zone issues
+    d.setHours(0,0,0,0);
+    p.setHours(0,0,0,0);
+    due.setHours(0,0,0,0);
+    // No interest if paid on or before due date
+    if (p <= due) return { interest: 0, months: 0, applicable: false, dueDate: due };
+    // Count months from deduction date to payment date (part of month = full month)
+    const months = countMonths(d, p);
+    const interest = Math.round(tds * 0.015 * months);
+    return { interest, months, applicable: months > 0, dueDate: due };
+  }
+
+  // For late filing fee (s. 234E):
+  // ₹200/day capped at TDS amount
+  function calcLateFiling(tds, dueDateStr, filingDateStr) {
+    const due = new Date(dueDateStr); due.setHours(0,0,0,0);
+    const filed = new Date(filingDateStr); filed.setHours(0,0,0,0);
+    if (filed <= due) return { fee: 0, days: 0, applicable: false };
+    const ms = filed - due;
+    const days = Math.floor(ms / (1000 * 60 * 60 * 24));
+    const fee = Math.min(days * 200, tds);
+    return { fee, days, applicable: days > 0 };
+  }
+
+  function fmt(n) {
+    return '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 0 });
+  }
+
+  function fmtDate(d) {
+    return new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  function calculate() {
+    const tds = parseFloat(document.getElementById('tds_amount').value);
+    if (!tds || tds <= 0) { alert('Please enter a valid TDS Amount.'); return; }
+
+    const resultsDiv = document.getElementById('results');
+    const bodyDiv = document.getElementById('result-body');
+    const summaryDiv = document.getElementById('summary-boxes');
+    const notesDiv = document.getElementById('notes-box');
+    let html = '', summaryHtml = '', notes = '';
+
+    if (currentTab === 'late-deduction') {
+      const cd = document.getElementById('credit_date').value;
+      const dd = document.getElementById('deduction_date').value;
+      if (!cd || !dd) { alert('Please fill all dates.'); return; }
+      const r = calcLateDeduction(tds, cd, dd);
+      document.getElementById('result-title').textContent = 'Late Deduction Interest — u/s 201(1A)';
+      html = `<table class="result-table">
+        <tr><th>Parameter</th><th style="text-align:right">Value</th></tr>
+        <tr><td>TDS Amount</td><td class="amount">${fmt(tds)}</td></tr>
+        <tr><td>Date of Credit / Payment to Payee</td><td class="amount">${fmtDate(cd)}</td></tr>
+        <tr><td>Date of Actual Deduction</td><td class="amount">${fmtDate(dd)}</td></tr>
+        <tr><td>Months of Delay (part = full)</td><td class="amount ${r.months > 0 ? 'nonzero' : 'zero'}">${r.months}</td></tr>
+        <tr><td>Rate</td><td class="amount">1% per month</td></tr>
+        <tr class="total-row"><td>Interest u/s 201(1A) — Late Deduction</td><td class="amount ${r.interest > 0 ? 'nonzero' : 'zero'}">${fmt(r.interest)}</td></tr>
+      </table>`;
+      summaryHtml = `
+        <div class="summary-box ${r.interest > 0 ? 'highlight' : 'ok'}">
+          <div class="s-label">Interest Payable</div>
+          <div class="s-value">${fmt(r.interest)}</div>
+        </div>
+        <div class="summary-box">
+          <div class="s-label">Months Counted</div>
+          <div class="s-value">${r.months}</div>
+        </div>`;
+      notes = r.interest === 0
+        ? '<strong>✓ No Interest Applicable.</strong> TDS was deducted on or before the date of credit/payment.'
+        : `<strong>Note:</strong> Interest @ 1% per month is charged from the date of credit/payment to the date of actual deduction (u/s 201(1A)). Part of a month is counted as a full month.`;
+
+    } else if (currentTab === 'late-payment') {
+      const dd = document.getElementById('deduction_date2').value;
+      const pd = document.getElementById('payment_date').value;
+      if (!dd || !pd) { alert('Please fill all dates.'); return; }
+      const r = calcLatePayment(tds, dd, pd);
+      document.getElementById('result-title').textContent = 'Late Payment Interest — u/s 201(1A)';
+      html = `<table class="result-table">
+        <tr><th>Parameter</th><th style="text-align:right">Value</th></tr>
+        <tr><td>TDS Amount</td><td class="amount">${fmt(tds)}</td></tr>
+        <tr><td>Date of TDS Deduction</td><td class="amount">${fmtDate(dd)}</td></tr>
+        <tr><td>Statutory Due Date for Payment</td><td class="amount">${fmtDate(r.dueDate)}</td></tr>
+        <tr><td>Date of Actual Payment to Govt</td><td class="amount">${fmtDate(pd)}</td></tr>
+        <tr><td>Months of Delay (from deduction date, part = full)</td><td class="amount ${r.months > 0 ? 'nonzero' : 'zero'}">${r.months}</td></tr>
+        <tr><td>Rate</td><td class="amount">1.5% per month</td></tr>
+        <tr class="total-row"><td>Interest u/s 201(1A) — Late Payment</td><td class="amount ${r.interest > 0 ? 'nonzero' : 'zero'}">${fmt(r.interest)}</td></tr>
+      </table>`;
+      summaryHtml = `
+        <div class="summary-box ${r.interest > 0 ? 'highlight' : 'ok'}">
+          <div class="s-label">Interest Payable</div>
+          <div class="s-value">${fmt(r.interest)}</div>
+        </div>
+        <div class="summary-box">
+          <div class="s-label">Due Date</div>
+          <div class="s-value" style="font-size:1rem">${fmtDate(r.dueDate)}</div>
+        </div>
+        <div class="summary-box">
+          <div class="s-label">Months Counted</div>
+          <div class="s-value">${r.months}</div>
+        </div>`;
+      notes = r.interest === 0
+        ? '<strong>✓ No Interest Applicable.</strong> TDS was paid on or before the statutory due date.'
+        : `<strong>Note:</strong> Interest @ 1.5% per month is charged from the month of deduction to the month of payment (u/s 201(1A)). Due date: 7th of next month (Apr–Feb deductions), 30th April for March deductions. Part of a month = full month.`;
+
+    } else if (currentTab === 'late-filing') {
+      const fd = document.getElementById('filing_due_date').value;
+      const fa = document.getElementById('filing_actual_date').value;
+      if (!fd || !fa) { alert('Please fill all dates.'); return; }
+      const r = calcLateFiling(tds, fd, fa);
+      document.getElementById('result-title').textContent = 'Late Filing Fee — Section 234E';
+      html = `<table class="result-table">
+        <tr><th>Parameter</th><th style="text-align:right">Value</th></tr>
+        <tr><td>TDS Amount</td><td class="amount">${fmt(tds)}</td></tr>
+        <tr><td>Due Date for Return Filing</td><td class="amount">${fmtDate(fd)}</td></tr>
+        <tr><td>Actual Date of Filing</td><td class="amount">${fmtDate(fa)}</td></tr>
+        <tr><td>Days of Delay</td><td class="amount ${r.days > 0 ? 'nonzero' : 'zero'}">${r.days}</td></tr>
+        <tr><td>Rate (₹200/day)</td><td class="amount">₹200 × ${r.days} = ${fmt(r.days * 200)}</td></tr>
+        <tr><td>Capped at TDS Amount</td><td class="amount">${fmt(tds)}</td></tr>
+        <tr class="total-row"><td>Late Filing Fee u/s 234E</td><td class="amount ${r.fee > 0 ? 'nonzero' : 'zero'}">${fmt(r.fee)}</td></tr>
+      </table>`;
+      summaryHtml = `
+        <div class="summary-box ${r.fee > 0 ? 'highlight' : 'ok'}">
+          <div class="s-label">Fee Payable (234E)</div>
+          <div class="s-value">${fmt(r.fee)}</div>
+        </div>
+        <div class="summary-box">
+          <div class="s-label">Days Delayed</div>
+          <div class="s-value">${r.days}</div>
+        </div>`;
+      notes = r.fee === 0
+        ? '<strong>✓ No Late Filing Fee.</strong> Return was filed on or before the due date.'
+        : `<strong>Note:</strong> Late filing fee u/s 234E is ₹200 per day of delay, subject to a maximum of the TDS amount. This is a mandatory fee, not a discretionary penalty.`;
+
+    } else if (currentTab === 'all') {
+      const cd = document.getElementById('all_credit_date').value;
+      const dd = document.getElementById('all_deduction_date').value;
+      const pd = document.getElementById('all_payment_date').value;
+      const fdue = document.getElementById('all_filing_due_date').value;
+      const fact = document.getElementById('all_filing_actual_date').value;
+      if (!cd || !dd || !pd || !fdue || !fact) { alert('Please fill all dates.'); return; }
+      const ld = calcLateDeduction(tds, cd, dd);
+      const lp = calcLatePayment(tds, dd, pd);
+      const lf = calcLateFiling(tds, fdue, fact);
+      const total = ld.interest + lp.interest + lf.fee;
+      document.getElementById('result-title').textContent = 'Complete TDS Liability Summary';
+      html = `<table class="result-table">
+        <tr><th>Component</th><th>Section</th><th>Rate</th><th>Months/Days</th><th style="text-align:right">Amount</th></tr>
+        <tr>
+          <td>Late Deduction Interest</td><td>201(1A)</td><td>1%/month</td>
+          <td class="${ld.months > 0 ? 'nonzero' : 'zero'}">${ld.months} months</td>
+          <td class="amount ${ld.interest > 0 ? 'nonzero' : 'zero'}">${fmt(ld.interest)}</td>
+        </tr>
+        <tr>
+          <td>Late Payment Interest</td><td>201(1A)</td><td>1.5%/month</td>
+          <td class="${lp.months > 0 ? 'nonzero' : 'zero'}">${lp.months} months</td>
+          <td class="amount ${lp.interest > 0 ? 'nonzero' : 'zero'}">${fmt(lp.interest)}</td>
+        </tr>
+        <tr>
+          <td>Late Filing Fee</td><td>234E</td><td>₹200/day</td>
+          <td class="${lf.days > 0 ? 'nonzero' : 'zero'}">${lf.days} days</td>
+          <td class="amount ${lf.fee > 0 ? 'nonzero' : 'zero'}">${fmt(lf.fee)}</td>
+        </tr>
+        <tr class="total-row">
+          <td colspan="4"><strong>Total Liability</strong></td>
+          <td class="amount ${total > 0 ? 'nonzero' : 'zero'}">${fmt(total)}</td>
+        </tr>
+      </table>
+      <div style="margin-top:1.2rem;font-size:0.82rem;color:var(--muted);font-family:'DM Mono',monospace;">
+        Payment Due Date (for deduction on ${fmtDate(dd)}): <strong style="color:var(--forest)">${fmtDate(lp.dueDate)}</strong>
+      </div>`;
+      summaryHtml = `
+        <div class="summary-box ${ld.interest > 0 ? 'highlight' : 'ok'}">
+          <div class="s-label">Late Deduction (1%)</div>
+          <div class="s-value">${fmt(ld.interest)}</div>
+        </div>
+        <div class="summary-box ${lp.interest > 0 ? 'highlight' : 'ok'}">
+          <div class="s-label">Late Payment (1.5%)</div>
+          <div class="s-value">${fmt(lp.interest)}</div>
+        </div>
+        <div class="summary-box ${lf.fee > 0 ? 'highlight' : 'ok'}">
+          <div class="s-label">234E Fee</div>
+          <div class="s-value">${fmt(lf.fee)}</div>
+        </div>
+        <div class="summary-box ${total > 0 ? 'highlight' : 'ok'}" style="border-width:2px">
+          <div class="s-label">Total Payable</div>
+          <div class="s-value">${fmt(total)}</div>
+        </div>`;
+      notes = `<strong>References:</strong> Late deduction interest (u/s 201(1A)) — 1% per month from date of credit to date of deduction. Late payment interest (u/s 201(1A)) — 1.5% per month from date of deduction to date of payment; due date is 7th of next month (Apr–Feb) or 30th April (March). Late filing fee (u/s 234E) — ₹200/day capped at TDS amount. Part of a month counts as a full month for interest. No interest/fee if paid/filed on or before due date.`;
+    }
+
+    bodyDiv.innerHTML = html;
+    summaryDiv.innerHTML = summaryHtml;
+    notesDiv.innerHTML = notes;
+    resultsDiv.style.display = 'block';
+    resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+</body>
+</html>
